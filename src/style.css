@@ -1,0 +1,342 @@
+:root {
+  --world-accent: #f5b8c8;
+  --glass-bg: rgba(9, 12, 22, 0.58);
+  --glass-border: rgba(255, 255, 255, 0.14);
+  --text-primary: #f7f4ee;
+  --text-muted: rgba(235, 231, 244, 0.72);
+  --font-display: 'Cinzel', Georgia, serif;
+  --font-sans: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html,
+body,
+#app {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: #070a18;
+  color: var(--text-primary);
+  font-family: var(--font-sans);
+  user-select: none;
+  -webkit-font-smoothing: antialiased;
+}
+
+#scene-canvas {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  cursor: grab;
+}
+
+#hud-root {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 10;
+}
+
+.hud-layer {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  padding: 20px 24px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+.hud-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+/* Badge du quartier actuel */
+.world-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 14px;
+  padding: 12px 18px;
+  border-radius: 16px;
+  background: var(--glass-bg);
+  border: 1px solid var(--glass-border);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  box-shadow: 0 12px 34px rgba(0, 0, 0, 0.34);
+}
+
+.world-dot {
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  background: var(--world-accent);
+  box-shadow: 0 0 14px var(--world-accent);
+  flex-shrink: 0;
+  transition: background-color 0.5s ease, box-shadow 0.5s ease;
+}
+
+.world-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.world-label {
+  font-size: 0.68rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+
+.world-name {
+  font-family: var(--font-display);
+  font-size: 1.24rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  line-height: 1.15;
+  color: var(--text-primary);
+}
+
+.world-subtitle {
+  font-size: 0.78rem;
+  color: var(--text-muted);
+}
+
+/* Boussole des quartiers en haut à droite */
+.compass-card {
+  padding: 11px 15px;
+  border-radius: 16px;
+  background: var(--glass-bg);
+  border: 1px solid var(--glass-border);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  box-shadow: 0 12px 34px rgba(0, 0, 0, 0.32);
+  min-width: 224px;
+}
+
+.compass-header {
+  display: block;
+  font-size: 0.64rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  margin-bottom: 8px;
+}
+
+.compass-list {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.compass-item {
+  --item-accent: #e4b86a;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 8px;
+  border-radius: 9px;
+  font-size: 0.78rem;
+  color: var(--text-muted);
+  transition: background-color 0.25s ease, color 0.25s ease;
+}
+
+.compass-item.is-active {
+  background: rgba(255, 255, 255, 0.09);
+  color: var(--text-primary);
+  font-weight: 600;
+}
+
+.compass-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--item-accent);
+  box-shadow: 0 0 8px var(--item-accent);
+  flex-shrink: 0;
+}
+
+.compass-name {
+  flex: 1;
+  white-space: nowrap;
+}
+
+.compass-meta {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 0.72rem;
+  font-variant-numeric: tabular-nums;
+  opacity: 0.9;
+}
+
+.compass-arrow {
+  display: inline-block;
+  color: var(--item-accent);
+  font-weight: 700;
+  transition: transform 0.12s linear;
+}
+
+/* Bannière cinématographique non bloquante au changement de quartier */
+.district-banner {
+  --banner-accent: #f5b8c8;
+  position: fixed;
+  top: 118px;
+  left: 50%;
+  transform: translate(-50%, -12px);
+  text-align: center;
+  padding: 16px 34px;
+  border-radius: 18px;
+  background: linear-gradient(
+    180deg,
+    rgba(9, 11, 22, 0.72) 0%,
+    rgba(9, 11, 22, 0.42) 100%
+  );
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  opacity: 0;
+  transition: opacity 0.65s ease, transform 0.65s ease;
+}
+
+.district-banner.is-visible {
+  opacity: 1;
+  transform: translate(-50%, 0);
+}
+
+.banner-kicker {
+  display: block;
+  font-size: 0.7rem;
+  letter-spacing: 0.26em;
+  text-transform: uppercase;
+  color: var(--banner-accent);
+}
+
+.banner-line {
+  width: 110px;
+  height: 1px;
+  margin: 8px auto;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    var(--banner-accent),
+    transparent
+  );
+}
+
+.banner-title {
+  font-family: var(--font-display);
+  font-size: clamp(1.5rem, 3.2vw, 2.35rem);
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  color: var(--text-primary);
+  text-shadow: 0 0 26px color-mix(in srgb, var(--banner-accent) 55%, transparent);
+}
+
+.banner-subtitle {
+  margin-top: 4px;
+  font-size: 0.84rem;
+  color: var(--text-muted);
+}
+
+/* Toast discret (ex. retour sur la rive) */
+.hud-toast {
+  position: fixed;
+  bottom: 74px;
+  left: 50%;
+  transform: translate(-50%, 10px);
+  padding: 9px 18px;
+  border-radius: 999px;
+  background: rgba(10, 12, 24, 0.78);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  backdrop-filter: blur(12px);
+  font-size: 0.82rem;
+  color: var(--text-primary);
+  opacity: 0;
+  transition: opacity 0.3s ease, transform 0.3s ease;
+}
+
+.hud-toast.is-visible {
+  opacity: 1;
+  transform: translate(-50%, 0);
+}
+
+/* Barre des contrôles en bas */
+.hud-bottom {
+  display: flex;
+  justify-content: flex-start;
+  align-items: flex-end;
+}
+
+.controls-bar {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 16px;
+  border-radius: 12px;
+  background: var(--glass-bg);
+  border: 1px solid var(--glass-border);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  font-size: 0.76rem;
+  color: var(--text-muted);
+}
+
+.control-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.control-sep {
+  opacity: 0.4;
+}
+
+kbd {
+  display: inline-block;
+  padding: 2px 6px;
+  border-radius: 6px;
+  background: rgba(255, 255, 255, 0.1);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  color: var(--text-primary);
+  font-family: var(--font-sans);
+  font-size: 0.71rem;
+  font-weight: 600;
+  line-height: 1.2;
+}
+
+@media (max-width: 780px) {
+  .hud-layer {
+    padding: 14px;
+  }
+
+  .compass-card {
+    display: none;
+  }
+
+  .world-name {
+    font-size: 1.05rem;
+  }
+
+  .district-banner {
+    top: 108px;
+    padding: 12px 20px;
+  }
+
+  .controls-bar {
+    font-size: 0.7rem;
+    padding: 8px 12px;
+  }
+}
